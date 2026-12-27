@@ -1,0 +1,11 @@
+name = "bailey-stevens-decomposition"
+version = "1.0.0"
+defaultTargets = ["BaileyStevens"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "BaileyStevens"
