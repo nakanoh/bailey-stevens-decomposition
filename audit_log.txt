@@ -1,0 +1,151 @@
+SHA256 0e35fe6b525ff230b375d52f831608bf9cfe79fcd0617cfd8b214586dbb2294c  Audit.lean
+SHA256 46a187ddcfe4598734c1de0fde483ce1042e06b2b69fad3453f6247e3215b29f  BaileyStevens/Checker.lean
+SHA256 cc2aa41f2db71332a0f02074790e05f21e5e374d5e8092d351954975c19d0742  BaileyStevens/Classification.lean
+SHA256 6075f03f1255712e0c4abcd80522a906cdc00814ae47e0d96829a9648caffce0  BaileyStevens/Collisions.lean
+SHA256 0a2bc54c92ab724c45670e906eb3368e2809a3298e2f7dbd5ce6964da7752cfb  BaileyStevens/Complement.lean
+SHA256 881b553d75e02faec5f7b0576e71aa148431a0a99e0aa75cbba1a9c580e39e24  BaileyStevens/Counting.lean
+SHA256 1e97cb211a9417430ec94d9a7a8e6bc5ac0814f82f7932b16f7d3cce8384f5ab  BaileyStevens/Definitions.lean
+SHA256 01a565be38b115ad3efca08c968e45b84330c7b274e66e55b905febb156330f2  BaileyStevens/Instances.lean
+SHA256 b5e344787449100f83a09231f9a287d0bda65100852f5ed444cff36b85044272  BaileyStevens/Seeds.lean
+SHA256 d56b3b4f41ebcab21d3218e166059b48cb4144d891ea4e6497dc978729fd17fc  BaileyStevens.lean
+Forbidden tokens across 10 Lean files: 0
+Upstream d3dbc6f0a6e87ee69238d653b045db30ca5a6c63, definition SHA256 681be992f886640db981f5efef542a2a0940f40b6135fd2a84f9f9777990a8a4
+Supplied seeds and Lean declarations agree. SHA256 0faa0e128cb5148e805a5678b95a4b6d6c95f4cd81d96a80b25f75151977da28
+Bounded classification: 27 existence, 17 nonexistence, 44 total.
+$ python3 scripts/verify_seeds.py
+ n  k   orders  cycles   single-block distinct   all-full-blocks distinct   excess   missing
+ 7  3        1       5              35/ 35                    35/ 35        0         0
+ 8  3        7       7              56/ 56                    56/ 56        0         0
+ 9  4        2      14             126/126                   126/126        0         0
+10  3        6      12              78/120                   120/120        0         0
+10  4        3      21             210/210                   210/210        0         0
+11  3        3      15              99/165                   165/165        0         0
+11  4        6      30             253/330                   330/330        0         0
+11  5        6      42             462/462                   462/462        0         0
+12  5        6      66             792/792                   792/792        0         0
+12  6        7      77             924/924                   924/924        0         0
+13  3        2      22             286/286                   286/286        0         0
+13  4        1      55             715/715                   715/715        0         0
+PASS (all full blocks): 12 cases, 366 cycles, 4221 edges.
+The single-block action has incomplete coverage for (10,3), (11,3), (11,4).
+$ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Mathlib v4.36.0 at fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+$ lake --wfail build
+✔ [1638/1656] Built BaileyStevens.Definitions (5.7s)
+✔ [1640/1656] Built BaileyStevens.Counting (5.1s)
+✔ [1642/1656] Built BaileyStevens.Checker (5.5s)
+✔ [1644/1656] Built BaileyStevens.Complement (5.5s)
+✔ [1646/1656] Built BaileyStevens.Seeds (6.0s)
+✔ [1648/1656] Built BaileyStevens.Collisions (7.3s)
+✔ [1650/1656] Built BaileyStevens.Instances (22s)
+✔ [1652/1656] Built BaileyStevens.Classification (9.1s)
+✔ [1654/1656] Built BaileyStevens (3.5s)
+Build completed successfully (1656 jobs).
+Local Mathlib cache selected by Lake package overrides.
+Mathlib source comparison with v4.36.0: 8716 files, SHA256 f8c281a14c5ee297d2c5ca1774d929741d174c20c12b66c42da96a33cd6249a6
+$ lake env lean Audit.lean
+'TightHamiltonDecomposition.tightEdge_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.cycle_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.edge_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.distinct_spec' depends on axioms: [propext, Quot.sound]
+'TightHamiltonDecomposition.rowsOK_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.mask_bit' depends on axioms: [propext, Quot.sound]
+'TightHamiltonDecomposition.mask_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.index_lt' depends on axioms: [propext, Quot.sound]
+'TightHamiltonDecomposition.index_spec' depends on axioms: [propext]
+'TightHamiltonDecomposition.code_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.not_of_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.single_block_fails_10_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.single_block_fails_11_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.single_block_fails_11_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_7_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_9_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_11_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_7_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_8_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_9_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_10_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_10_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_11_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_11_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_11_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_12_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_12_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_13_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.decomposition_13_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.coverage_13_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_5_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_6_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_6_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_6_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_7_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_7_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_7_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_7_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_8_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_8_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_8_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_8_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_8_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_9_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_9_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_9_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_9_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_9_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_9_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_10_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_10_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_10_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_10_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_10_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_10_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_10_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_11_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_12_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_12_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_12_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_12_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_12_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_12_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_12_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_12_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.impossible_12_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_13_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.exists_13_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TightHamiltonDecomposition.bailey_stevens_5_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 83 public theorems: 79 use the standard three, 4 use a subset. No extra dependencies.
+$ lake env leanchecker -v BaileyStevens.Definitions
+replaying BaileyStevens.Definitions
+$ lake env leanchecker -v BaileyStevens.Counting
+replaying BaileyStevens.Counting
+$ lake env leanchecker -v BaileyStevens.Checker
+replaying BaileyStevens.Checker
+$ lake env leanchecker -v BaileyStevens.Seeds
+replaying BaileyStevens.Seeds
+$ lake env leanchecker -v BaileyStevens.Complement
+replaying BaileyStevens.Complement
+$ lake env leanchecker -v BaileyStevens.Collisions
+replaying BaileyStevens.Collisions
+$ lake env leanchecker -v BaileyStevens.Instances
+replaying BaileyStevens.Instances
+$ lake env leanchecker -v BaileyStevens.Classification
+replaying BaileyStevens.Classification
+PASS build, finite certificates, public theorem dependencies and kernel replay.
+
+$ python3 scripts/edge_index.py
+PASS (13,4) lookup tables: 55 cycles and 715 distinct edges with inverse indices.

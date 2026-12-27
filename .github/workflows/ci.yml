@@ -1,0 +1,37 @@
+name: Verify Lean certificates
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean through elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Fetch the imported Mathlib modules and their dependencies
+        run: |
+          lake exe cache get Mathlib.Data.Fintype.Powerset Mathlib.Data.Fintype.Prod \
+            Mathlib.Data.Fintype.EquivFin Mathlib.Data.List.FinRange Mathlib.Data.Nat.ModEq
+      - name: Check sources, build with warnings fatal, audit dependencies and replay
+        run: |
+          set -o pipefail
+          python3 scripts/audit.py | tee ci-verification.txt
+          python3 scripts/edge_index.py | tee -a ci-verification.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-verification
+          path: ci-verification.txt
+          if-no-files-found: ignore
