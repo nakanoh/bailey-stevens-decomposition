@@ -65,6 +65,7 @@ def versions():
     print(f"Mathlib v4.36.0 at {MATHLIB}")
     build = run("lake", "--wfail", "build")
     require("Build completed successfully" in build, "missing build success")
+    run("lake", "build", "Challenge")
     overrides = Path(".lake/package-overrides.json")
     source = Path(manifest["packagesDir"]) / "mathlib"
     if overrides.exists():
@@ -83,14 +84,16 @@ def sources():
     files = sorted(p for p in ROOT.rglob("*.lean")
                    if not {".lake", ".git"}.intersection(p.relative_to(ROOT).parts))
     expected = {ROOT / f"BaileyStevens/{m}.lean" for m in MODULES}
-    expected.update({ROOT / "Audit.lean", ROOT / "BaileyStevens.lean"})
+    expected.update({ROOT / "Challenge.lean", ROOT / "Solution.lean", ROOT / "Audit.lean", ROOT / "BaileyStevens.lean"})
     require(set(files) == expected, "Lean source inventory changed")
     banned = re.compile(r"\b(?:sorry|admit|native_decide|unsafe|axiom|sorryAx|implemented_by)\b")
     names = set()
     for path in files:
         src = text(path)
-        require(not banned.search(src), "forbidden declaration or token in " + path.name)
-        names.update(re.findall(r"^theorem\s+(\w+)", src, re.M))
+        scanned = re.sub(r"^  sorry$", "", src, flags=re.M) if path == ROOT / "Challenge.lean" else src
+        require(not banned.search(scanned), "forbidden declaration or token in " + path.name)
+        if path.parent == ROOT / "BaileyStevens":
+            names.update(re.findall(r"^theorem\s+(\w+)", src, re.M))
         print(f"SHA256 {sha(src)}  {path.relative_to(ROOT)}")
     print(f"Forbidden tokens across {len(files)} Lean files: 0")
     src = text("BaileyStevens/Definitions.lean")

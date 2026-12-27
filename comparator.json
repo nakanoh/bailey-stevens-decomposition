@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TightHamiltonDecomposition.Palomar.bailey_stevens_5_12",
+    "TightHamiltonDecomposition.Palomar.exists_13_3",
+    "TightHamiltonDecomposition.Palomar.exists_13_4"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
