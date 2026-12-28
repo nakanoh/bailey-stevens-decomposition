@@ -1,0 +1,62 @@
+schema_version: "0.4"
+
+project:
+  name: "Finite cases of the Bailey–Stevens conjecture"
+  description: >-
+    The complete k-uniform hypergraph on n vertices has a tight Hamilton
+    decomposition exactly when n divides binom(n,k), for 5 ≤ n ≤ 12
+    and 2 ≤ k ≤ n − 2. We also prove existence for (13,3) and (13,4).
+    The unrestricted conjecture remains open.
+  license: "Apache-2.0"
+  authors: ["Hirofumi Nakano"]
+  responsible_maintainers: ["Hirofumi Nakano"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C65", "05C70", "05C45"]
+
+sources:
+  - title: "Tight Hamilton decompositions, Formal Conjectures"
+    authors: ["The Formal Conjectures Authors"]
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/TightHamiltonDecomposition.lean"
+    relationship: "adapts"
+    note: "We retain the original definitions and restrict the conjecture to the stated cases."
+  - title: "Finite cases of the Bailey–Stevens conjecture and tight Hamilton cycle decompositions"
+    type: "other"
+    location: "README.md"
+    relationship: "formalizes"
+    note: "Counting, complementary windows and cyclic constructions with the seeds in data/seeds.json."
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "OpenAI Codex"
+      models: ["GPT-6"]
+
+review:
+  status: "AI-assisted formalization. No independent peer review claimed."
+
+verification:
+  scope: >-
+    Three comparison theorems in Solution and their supporting library.
+    Challenge contains the independent statement templates only.
+    Lean checks the certificates in the kernel. The Python enumeration
+    and the CSV files are supplementary.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+declarations:
+  - lean: "TightHamiltonDecomposition.Palomar.bailey_stevens_5_12"
+    module: "Solution"
+    status: "proved"
+    note: "Divisibility characterizes existence for the 44 pairs with 5 ≤ n ≤ 12 and 2 ≤ k ≤ n − 2."
+  - lean: "TightHamiltonDecomposition.Palomar.exists_13_3"
+    module: "Solution"
+    status: "proved"
+    note: "A tight Hamilton decomposition for n = 13 and k = 3."
+  - lean: "TightHamiltonDecomposition.Palomar.exists_13_4"
+    module: "Solution"
+    status: "proved"
+    note: "A tight Hamilton decomposition for n = 13 and k = 4."

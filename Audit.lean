@@ -1,4 +1,6 @@
-import BaileyStevens
+module
+
+import Solution
 
 #print axioms TightHamiltonDecomposition.tightEdge_card
 #print axioms TightHamiltonDecomposition.of_injective
@@ -83,3 +85,6 @@ import BaileyStevens
 #print axioms TightHamiltonDecomposition.exists_13_3
 #print axioms TightHamiltonDecomposition.exists_13_4
 #print axioms TightHamiltonDecomposition.bailey_stevens_5_12
+#print axioms TightHamiltonDecomposition.Palomar.bailey_stevens_5_12
+#print axioms TightHamiltonDecomposition.Palomar.exists_13_3
+#print axioms TightHamiltonDecomposition.Palomar.exists_13_4

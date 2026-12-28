@@ -1,3 +1,5 @@
+module
+
 /-
 Copyright 2026 The Formal Conjectures Authors.
 
@@ -15,7 +17,6 @@ limitations under the License.
 -/
 -- Extracted from google-deepmind/formal-conjectures at
 -- d3dbc6f0a6e87ee69238d653b045db30ca5a6c63. Only imports and wrapper changed.
-module
 
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod

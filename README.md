@@ -128,25 +128,33 @@ This allows the same cyclic orderings to be used for the complementary uniformit
 
 ## Reproducing the verification
 
-Use elan to manage the Lean toolchain and the standard library of Python 3.9 or later for the checks.
-Run the following commands from the project root.
+Use elan for Lean and Python 3.9 or later for the checks. Run the following commands
+from a Git checkout. The last command uses Lake's standard sandbox on Linux and requires bubblewrap.
 
 ```sh
+sha256sum --check --strict SHA256SUMS
+python3 scripts/check_tree.py
+ulimit -s 65536
 lake exe cache get Mathlib.Data.Fintype.Powerset Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.EquivFin Mathlib.Data.List.FinRange Mathlib.Data.Nat.ModEq
 python3 scripts/audit.py
+env -u COMPARATOR_BWRAP lake comparator
 ```
 
 The audit builds the project with warnings treated as errors, checks the definitions and seeds against their sources, performs an independent enumeration, scans for prohibited tokens,
 checks the axiom dependencies of each public theorem in [Audit.lean](Audit.lean), and replays each module in the kernel.
-The CI configuration is in [.github/workflows/ci.yml](.github/workflows/ci.yml).
-The [verification log](audit_log.txt) was recorded starting with no build artifacts from the project itself.
+The [CI workflow](.github/workflows/ci.yml) also scans the checkout with Gitleaks.
+Each run produces a `lean-verification` artifact. The [original audit log](audit_log.txt)
+records the earlier 83-theorem library check before the comparison targets were added.
 We used a local cache for dependencies and checked `Mathlib/**/*.lean`, `Mathlib.lean`, `lakefile.lean`, `lake-manifest.json`, and `lean-toolchain` from Mathlib v4.36.0 against the official distribution.
 The ZIP archive omits machine-specific path settings and build caches.
 
-Of the 83 public theorems, 79 depend on all 3 axioms `propext`, `Classical.choice`, and `Quot.sound`, and 4 depend on a subset of them.
-There are no additional axioms.
+Of the 83 public library theorems, 79 depend on all 3 axioms `propext`, `Classical.choice`, and `Quot.sound`, and 4 depend on a subset of them.
+The audit also checks the three declarations in [Solution.lean](Solution.lean) against that same set.
+[Challenge.lean](Challenge.lean) imports only Mathlib and restates the two original definitions.
+Its three proof placeholders are confined to the comparison template.
+[comparator.json](comparator.json) lists the exact targets described in [formalization.yaml](formalization.yaml).
 By default, `leanchecker` reconstructs the module's import environment and replays its new declarations.
-Because the parallel batch check terminated abnormally, the standard audit checks the modules containing proofs sequentially, each in a separate process.
+The audit checks all 12 modules sequentially, each in a separate process.
 It also checks that the root file contains only 2 imports.
 As an additional check, the version with 81 theorems, before the addition of `edge_support` and `coverage_13_4`, also passed `leanchecker --fresh` starting from an empty environment.
 The logs for the delivered version with 83 theorems record the per-module replay results.

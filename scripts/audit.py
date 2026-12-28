@@ -19,6 +19,8 @@ DEFINITIONS = "681be992f886640db981f5efef542a2a0940f40b6135fd2a84f9f9777990a8a4"
 SEEDS = "0faa0e128cb5148e805a5678b95a4b6d6c95f4cd81d96a80b25f75151977da28"
 MODULES = ["Definitions", "Counting", "Checker", "Seeds", "Complement",
            "Collisions", "Instances", "Classification"]
+TARGETS = [NS + "Palomar." + name for name in
+           ("bailey_stevens_5_12", "exists_13_3", "exists_13_4")]
 
 
 def require(condition, message):
@@ -65,7 +67,7 @@ def versions():
     print(f"Mathlib v4.36.0 at {MATHLIB}")
     build = run("lake", "--wfail", "build")
     require("Build completed successfully" in build, "missing build success")
-    run("lake", "build", "Challenge")
+    run("lake", "--wfail", "build", "Challenge", "Audit")
     overrides = Path(".lake/package-overrides.json")
     source = Path(manifest["packagesDir"]) / "mathlib"
     if overrides.exists():
@@ -81,6 +83,14 @@ def versions():
 
 
 def sources():
+    require(not re.search(r"allowNonModules\s*=\s*true", text("lakefile.toml")),
+            "non-module sources enabled")
+    require(json.loads(text("comparator.json")) == {
+        "challenge_module": "Challenge", "solution_module": "Solution",
+        "theorem_names": TARGETS, "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+    }, "unexpected Comparator configuration")
+    require(re.findall(r'^  - lean: "([^"]+)"$', text("formalization.yaml"), re.M) == TARGETS,
+            "formalization targets differ from Comparator targets")
     files = sorted(p for p in ROOT.rglob("*.lean")
                    if not {".lake", ".git"}.intersection(p.relative_to(ROOT).parts))
     expected = {ROOT / f"BaileyStevens/{m}.lean" for m in MODULES}
@@ -89,16 +99,26 @@ def sources():
     banned = re.compile(r"\b(?:sorry|admit|native_decide|unsafe|axiom|sorryAx|implemented_by)\b")
     names = set()
     for path in files:
+        require(path.is_file() and not path.is_symlink(), "not a regular file: " + path.name)
         src = text(path)
-        scanned = re.sub(r"^  sorry$", "", src, flags=re.M) if path == ROOT / "Challenge.lean" else src
+        require(src.startswith("module\n"), "missing module header in " + path.name)
+        scanned = src
+        if path == ROOT / "Challenge.lean":
+            require(len(src.splitlines()) <= 1000 and path.stat().st_size <= 100 * 1024,
+                    "Challenge exceeds limits")
+            scanned, count = re.subn(r"(?<=:= by\n)  sorry$", "", src, flags=re.M)
+            require(count == len(TARGETS), "unexpected Challenge placeholders")
+        else:
+            require(len(src.splitlines()) <= 10000, "too many lines in " + path.name)
         require(not banned.search(scanned), "forbidden declaration or token in " + path.name)
         if path.parent == ROOT / "BaileyStevens":
             names.update(re.findall(r"^theorem\s+(\w+)", src, re.M))
         print(f"SHA256 {sha(src)}  {path.relative_to(ROOT)}")
-    print(f"Forbidden tokens across {len(files)} Lean files: 0")
+    print(f"PASS {len(files)} modules, no forbidden tokens outside the three Challenge templates.")
     src = text("BaileyStevens/Definitions.lean")
     segment = src[src.index("namespace Tight"):src.index("end Tight")].rstrip() + "\n"
     require(sha(segment) == DEFINITIONS, "upstream definition text mismatch")
+    require(segment in text("Challenge.lean"), "independent Challenge definitions differ")
     print("Upstream d3dbc6f0a6e87ee69238d653b045db30ca5a6c63, definition SHA256", DEFINITIONS)
     data = text("data/seeds.json")
     require(sha(data) == SEEDS, "supplied data changed")
@@ -129,7 +149,7 @@ def sources():
     require((yes, no) == (27, 17), "classification counts")
     print(f"Bounded classification: {yes} existence, {no} nonexistence, {yes + no} total.")
     directives = re.findall(r"^#print axioms (\S+)$", text("Audit.lean"), re.M)
-    require(set(directives) == {NS + n for n in names} and len(directives) == len(names),
+    require(sorted(directives) == sorted([NS + n for n in names] + TARGETS),
             "incomplete or duplicate directives in Audit.lean")
     return directives
 
@@ -145,7 +165,7 @@ def dependencies(expected):
         deps = {s.strip() for s in raw.split(",") if s.strip()}
         require(deps <= ALLOW, f"nonstandard dependency for {name}: {deps - ALLOW}")
         full += int(deps == ALLOW)
-        if name.removeprefix(NS).startswith(("exists_", "impossible_", "decomposition_",
+        if name in TARGETS or name.removeprefix(NS).startswith(("exists_", "impossible_", "decomposition_",
                                              "bailey_", "coverage_", "single_block_fails_")):
             require(deps == ALLOW, "unexpected dependency set for " + name)
     print(f"PASS {len(reports)} public theorems: {full} use the standard three,"
@@ -154,29 +174,37 @@ def dependencies(expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", choices=["sources", "build", "axioms", "replay"],
+                        help="Run one verification stage in CI.")
     parser.add_argument("--fresh", action="store_true",
                         help="Replay all imports from the empty environment in a single run.")
     args = parser.parse_args()
     os.chdir(ROOT)
     os.environ.pop("LEAN_PATH", None)
     os.environ.setdefault("LEAN_NUM_THREADS", "2")
-    checks = sources()
-    run("python3", "scripts/verify_seeds.py")
-    versions()
-    dependencies(checks)
+    if args.only in (None, "sources"):
+        checks = sources()
+        run("python3", "scripts/verify_seeds.py")
+        run("python3", "scripts/edge_index.py")
+    if args.only in (None, "build"):
+        versions()
+    if args.only in (None, "axioms"):
+        dependencies(checks if args.only is None else sources())
+    if args.only not in (None, "replay"):
+        return
     if args.fresh:
         log = run("lake", "env", "leanchecker", "-v", "--fresh", "BaileyStevens")
         require("replaying BaileyStevens with --fresh" in log, "missing full replay")
-    else:
-        # Each proof-bearing module runs in its own process, with its declared imports.
-        for m in MODULES:
-            target = "BaileyStevens." + m
-            log = run("lake", "env", "leanchecker", "-v", target)
-            require("replaying " + target in log, "missing replay for " + target)
-        wrapper = text("BaileyStevens.lean").strip()
-        require(wrapper == "module\n\npublic import BaileyStevens.Classification\n"
-                "public import BaileyStevens.Collisions", "unexpected root declarations")
-    print("PASS build, finite certificates, public theorem dependencies and kernel replay.")
+    # Keep Challenge and Solution in separate processes. They declare the same names.
+    targets = ["BaileyStevens." + m for m in MODULES] + [
+        "BaileyStevens", "Solution", "Audit", "Challenge"]
+    for target in targets:
+        log = run("lake", "env", "leanchecker", "-v", target)
+        require("replaying " + target in log, "missing replay for " + target)
+    wrapper = text("BaileyStevens.lean").strip()
+    require(wrapper == "module\n\npublic import BaileyStevens.Classification\n"
+            "public import BaileyStevens.Collisions", "unexpected root declarations")
+    print(f"PASS kernel replay for all {len(targets)} modules.")
 
 
 if __name__ == "__main__":

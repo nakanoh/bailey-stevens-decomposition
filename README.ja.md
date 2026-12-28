@@ -134,9 +134,18 @@ Lean のツールチェーン管理に elan、検算に Python 3.9 以上の標�
 プロジェクトのルートで実行してください。
 
 ```sh
+sha256sum --check --strict SHA256SUMS
+python3 scripts/check_tree.py
+ulimit -s 65536
 lake exe cache get Mathlib.Data.Fintype.Powerset Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.EquivFin Mathlib.Data.List.FinRange Mathlib.Data.Nat.ModEq
 python3 scripts/audit.py
+env -u COMPARATOR_BWRAP lake comparator
 ```
+
+最後のコマンドは Linux 上で bubblewrap を使う標準サンドボックスを前提とします。
+現在の監査対象はライブラリの83定理と [Solution.lean](Solution.lean) の3定理です。
+全12モジュールを個別に再検証し、比較用の [Challenge.lean](Challenge.lean) だけに証明の空欄を設けています。
+下記の検証ログは比較用の3定理を追加する前の記録です。現在の検証ログは各 CI 実行の `lean-verification` に保存されます。
 
 監査は警告をエラー扱いにしたビルド、定義とシードの照合、独立列挙、禁止トークンの検査、
 [Audit.lean](Audit.lean) の公開定理ごとの依存公理確認、各モジュールのカーネル再生を実行します。

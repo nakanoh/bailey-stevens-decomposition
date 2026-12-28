@@ -1,3 +1,11 @@
 .lake/
 __pycache__/
 *.pyc
+ci-verification.txt
+.env
+.env.*
+*.pem
+*.key
+*.tmp
+*.swp
+*~
