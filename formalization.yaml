@@ -1,4 +1,4 @@
-schema_version: "0.4"
+version: "v0.4"
 
 project:
   name: "Finite cases of the Bailey–Stevens conjecture"
