@@ -177,7 +177,7 @@ def main():
     parser.add_argument("--only", choices=["sources", "build", "axioms", "replay"],
                         help="Run one verification stage in CI.")
     parser.add_argument("--fresh", action="store_true",
-                        help="Replay all imports from the empty environment in a single run.")
+                        help="Replay each module and its imports from an empty environment.")
     args = parser.parse_args()
     os.chdir(ROOT)
     os.environ.pop("LEAN_PATH", None)
@@ -192,15 +192,18 @@ def main():
         dependencies(checks if args.only is None else sources())
     if args.only not in (None, "replay"):
         return
-    if args.fresh:
-        log = run("lake", "env", "leanchecker", "-v", "--fresh", "BaileyStevens")
-        require("replaying BaileyStevens with --fresh" in log, "missing full replay")
     # Keep Challenge and Solution in separate processes. They declare the same names.
     targets = ["BaileyStevens." + m for m in MODULES] + [
         "BaileyStevens", "Solution", "Audit", "Challenge"]
     for target in targets:
-        log = run("lake", "env", "leanchecker", "-v", target)
-        require("replaying " + target in log, "missing replay for " + target)
+        # Lean 4.36 otherwise treats BaileyStevens as a prefix and starts a
+        # parallel replay of the entire namespace. --fresh selects just this
+        # root and rechecks its full import closure from an empty environment.
+        fresh = target == "BaileyStevens" or args.fresh
+        flags = ["--fresh"] if fresh else []
+        log = run("lake", "env", "leanchecker", "-v", *flags, target)
+        marker = "replaying " + target + (" with --fresh" if fresh else "")
+        require(marker in log.splitlines(), "missing replay for " + target)
     wrapper = text("BaileyStevens.lean").strip()
     require(wrapper == "module\n\npublic import BaileyStevens.Classification\n"
             "public import BaileyStevens.Collisions", "unexpected root declarations")
